@@ -50,9 +50,9 @@ function drawRival(ctx, px, py, size, t) {
   ctx.translate(px, py + Math.sin(t * 8 + 2) * size * 0.04);
   // pulsing danger ring: Mira is the named jeopardy, readable at thumbnail size
   ctx.strokeStyle = "rgba(217,4,41,.85)"; ctx.lineWidth = size * 0.07;
-  ctx.beginPath(); ctx.arc(0, 0, size * (0.78 + Math.sin(t * 6) * 0.05), 0, Math.PI * 2); ctx.stroke();
+  ctx.beginPath(); ctx.arc(0, 0, size * (0.60 + Math.sin(t * 6) * 0.05), 0, Math.PI * 2); ctx.stroke();
   ctx.strokeStyle = "rgba(217,4,41,.35)"; ctx.lineWidth = size * 0.05;
-  ctx.beginPath(); ctx.arc(0, 0, size * 0.95, 0, Math.PI * 2); ctx.stroke();
+  ctx.beginPath(); ctx.arc(0, 0, size * 0.72, 0, Math.PI * 2); ctx.stroke();
   // speed lines trailing behind her
   ctx.strokeStyle = "rgba(20,102,107,.75)"; ctx.lineWidth = size * 0.06; ctx.lineCap = "round";
   for (let i = -1; i <= 1; i++) {
@@ -84,7 +84,7 @@ function drawRival(ctx, px, py, size, t) {
   ctx.fillStyle = "#d90429";
   ctx.beginPath();
   ctx.moveTo(size * 0.36, -size * 0.78);
-  ctx.lineTo(size * 1.05, -size * 0.6);
+  ctx.lineTo(size * 0.72, -size * 0.6);
   ctx.lineTo(size * 0.36, -size * 0.48);
   ctx.closePath(); ctx.fill();
   ctx.restore();

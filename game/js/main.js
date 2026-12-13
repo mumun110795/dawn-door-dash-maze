@@ -240,28 +240,28 @@ function drawMaze(t) {
   ctx.fillStyle = beam;
   ctx.beginPath();
   ctx.moveTo(ex - 16 * pulse, ey - 20);
-  ctx.lineTo(ex - 64, OY - 6);
-  ctx.lineTo(ex + 64, OY - 6);
+  ctx.lineTo(ex - 26, OY - 6);
+  ctx.lineTo(ex + 26, OY - 6);
   ctx.lineTo(ex + 16 * pulse, ey - 20);
   ctx.closePath(); ctx.fill();
   ctx.strokeStyle = "rgba(255,150,20,.8)"; ctx.lineWidth = 5;
-  for (const off of [-44, -22, 0, 22, 44]) {
+  for (const off of [-14, 0, 14]) {
     ctx.beginPath(); ctx.moveTo(ex + off * 0.3, ey - 24); ctx.lineTo(ex + off, OY + 30); ctx.stroke();
   }
-  const glow = ctx.createRadialGradient(ex, ey, 2, ex, ey, 96 * pulse);
+  const glow = ctx.createRadialGradient(ex, ey, 2, ex, ey, 52 * pulse);
   glow.addColorStop(0, "rgba(255,224,140,.98)");
   glow.addColorStop(1, "rgba(255,214,110,0)");
   ctx.fillStyle = glow;
-  ctx.beginPath(); ctx.arc(ex, ey, 96 * pulse, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(ex, ey, 52 * pulse, 0, Math.PI * 2); ctx.fill();
   // oversized dawn door
-  ctx.fillStyle = "#fff3c4"; ctx.fillRect(ex - 19, ey - 34, 38, 58);
-  ctx.strokeStyle = "#8a5a12"; ctx.lineWidth = 4; ctx.strokeRect(ex - 19, ey - 34, 38, 58);
+  ctx.fillStyle = "#fff3c4"; ctx.fillRect(ex - 13, ey - 22, 26, 38);
+  ctx.strokeStyle = "#8a5a12"; ctx.lineWidth = 4; ctx.strokeRect(ex - 13, ey - 22, 26, 38);
   ctx.fillStyle = GOLD;
-  ctx.beginPath(); ctx.moveTo(ex - 27, ey - 34); ctx.lineTo(ex, ey - 62); ctx.lineTo(ex + 27, ey - 34); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(ex - 18, ey - 22); ctx.lineTo(ex, ey - 40); ctx.lineTo(ex + 18, ey - 22); ctx.closePath(); ctx.fill();
   ctx.stroke();
   ctx.fillStyle = "#8a5a12";
   ctx.beginPath(); ctx.arc(ex + 10, ey - 4, 4, 0, Math.PI * 2); ctx.fill();
-  tag(ctx, "EXIT BEACON", ex - 14, ey - 82, CORAL, "#fff6dd", 15);
+  tag(ctx, "EXIT BEACON", ex - 14, ey - 54, CORAL, "#fff6dd", 15);
   // start
   const [sx, sy] = cellPx(maze.start.x, maze.start.y);
   tag(ctx, "START", sx + 8, sy - 26, TEAL, "#fff6dd", 11);
@@ -294,25 +294,25 @@ function drawMaze(t) {
   const heroDist = Math.max(0, (findPath(maze, hero, maze.exit, blockedCells(elapsed)) || []).length - 1);
   const rivalDist = Math.max(0, rivalPath.length - 1 - Math.floor(rival.progress));
   const [hx, hy] = cellPx(hero.px, hero.py);
-  drawHero(ctx, hx, hy, 64, hero.facing, t);
+  drawHero(ctx, hx, hy, 30, hero.facing, t);
   const [rx, ry] = cellPx(rival.px, rival.py);
-  drawRival(ctx, rx, ry, 78, t);
-  tag(ctx, `YOU · ${heroDist} to beacon`, hx, hy - 74, CORAL, "#fff6dd", 14);
-  tag(ctx, `MIRA · ${rivalDist} to beacon`, rx + 26, ry - 92, "#d90429", "#fff6dd", 14);
-  tag(ctx, "EXIT BEACON", ex - 14, ey - 82, CORAL, "#fff6dd", 15);
+  drawRival(ctx, rx, ry, 32, t);
+  tag(ctx, `YOU · ${heroDist} to beacon`, hx, hy - 34, CORAL, "#fff6dd", 14);
+  tag(ctx, `MIRA · ${rivalDist} to beacon`, rx + 10, ry - 38, "#d90429", "#fff6dd", 14);
+  tag(ctx, "EXIT BEACON", ex - 14, ey - 54, CORAL, "#fff6dd", 15);
   // danger banner: the race gap in one glance
   const gap = heroDist - rivalDist;
   const banner = gap > 0 ? `⚠ MIRA ${gap} CELLS AHEAD — CATCH HER!`
     : gap < 0 ? `MIRA ${-gap} CELLS BEHIND — DON'T STOP!` : "DEAD HEAT WITH MIRA!";
   ctx.save();
-  ctx.font = "900 25px Georgia, serif";
+  ctx.font = "900 19px Georgia, serif";
   const bw = ctx.measureText(banner).width + 44;
   ctx.fillStyle = gap > 0 ? "#d90429" : TEAL;
-  roundRect(ctx, 640 - bw / 2, OY + 8, bw, 42, 21); ctx.fill();
+  roundRect(ctx, 640 - bw / 2, OY + 6, bw, 32, 16); ctx.fill();
   ctx.strokeStyle = "#fff6dd"; ctx.lineWidth = 3;
-  roundRect(ctx, 640 - bw / 2, OY + 8, bw, 42, 21); ctx.stroke();
+  roundRect(ctx, 640 - bw / 2, OY + 6, bw, 32, 16); ctx.stroke();
   ctx.fillStyle = "#fff6dd"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-  ctx.fillText(banner, 640, OY + 30);
+  ctx.fillText(banner, 640, OY + 23);
   ctx.restore();
   return { heroDist, rivalDist };
 }
