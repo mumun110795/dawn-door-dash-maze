@@ -230,33 +230,91 @@ function drawMaze(t) {
     tag(ctx, st.open ? `${g.name.split(" ")[1]} OPEN` : `${g.name.split(" ")[1]} ${st.secondsLeft}s`,
       px, py - 30, st.open ? WATER : CORAL, "#fff6dd", 11);
   }
-  // exit beacon
+  // exit beacon: one giant dawn-door beam, the standout landmark
   const [ex, ey] = cellPx(maze.exit.x, maze.exit.y);
-  const pulse = 1 + Math.sin(t * 5) * 0.12;
-  const glow = ctx.createRadialGradient(ex, ey, 2, ex, ey, 58 * pulse);
-  glow.addColorStop(0, "rgba(255,214,110,.95)");
+  const pulse = 1 + Math.sin(t * 5) * 0.08;
+  const beam = ctx.createLinearGradient(0, OY, 0, ey);
+  beam.addColorStop(0, "rgba(255,190,60,0)");
+  beam.addColorStop(0.55, "rgba(255,176,32,.52)");
+  beam.addColorStop(1, "rgba(255,214,110,.75)");
+  ctx.fillStyle = beam;
+  ctx.beginPath();
+  ctx.moveTo(ex - 16 * pulse, ey - 20);
+  ctx.lineTo(ex - 64, OY - 6);
+  ctx.lineTo(ex + 64, OY - 6);
+  ctx.lineTo(ex + 16 * pulse, ey - 20);
+  ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = "rgba(255,150,20,.8)"; ctx.lineWidth = 5;
+  for (const off of [-44, -22, 0, 22, 44]) {
+    ctx.beginPath(); ctx.moveTo(ex + off * 0.3, ey - 24); ctx.lineTo(ex + off, OY + 30); ctx.stroke();
+  }
+  const glow = ctx.createRadialGradient(ex, ey, 2, ex, ey, 96 * pulse);
+  glow.addColorStop(0, "rgba(255,224,140,.98)");
   glow.addColorStop(1, "rgba(255,214,110,0)");
   ctx.fillStyle = glow;
-  ctx.beginPath(); ctx.arc(ex, ey, 58 * pulse, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = "#fff3c4"; ctx.fillRect(ex - 11, ey - 18, 22, 34);
-  ctx.strokeStyle = "#8a5a12"; ctx.lineWidth = 3; ctx.strokeRect(ex - 11, ey - 18, 22, 34);
+  ctx.beginPath(); ctx.arc(ex, ey, 96 * pulse, 0, Math.PI * 2); ctx.fill();
+  // oversized dawn door
+  ctx.fillStyle = "#fff3c4"; ctx.fillRect(ex - 19, ey - 34, 38, 58);
+  ctx.strokeStyle = "#8a5a12"; ctx.lineWidth = 4; ctx.strokeRect(ex - 19, ey - 34, 38, 58);
   ctx.fillStyle = GOLD;
-  ctx.beginPath(); ctx.moveTo(ex - 15, ey - 18); ctx.lineTo(ex, ey - 34); ctx.lineTo(ex + 15, ey - 18); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(ex - 27, ey - 34); ctx.lineTo(ex, ey - 62); ctx.lineTo(ex + 27, ey - 34); ctx.closePath(); ctx.fill();
   ctx.stroke();
-  tag(ctx, "EXIT BEACON", ex - 6, ey - 48, CORAL, "#fff6dd", 12);
+  ctx.fillStyle = "#8a5a12";
+  ctx.beginPath(); ctx.arc(ex + 10, ey - 4, 4, 0, Math.PI * 2); ctx.fill();
+  tag(ctx, "EXIT BEACON", ex - 14, ey - 82, CORAL, "#fff6dd", 15);
   // start
   const [sx, sy] = cellPx(maze.start.x, maze.start.y);
   tag(ctx, "START", sx + 8, sy - 26, TEAL, "#fff6dd", 11);
-  // racers
-  const [rx, ry] = cellPx(rival.px, rival.py);
-  drawRival(ctx, rx, ry, 34, t);
-  const heroDist = (findPath(maze, hero, maze.exit, blockedCells(elapsed)) || []).length - 1;
+  // rising-water wave crest sweeping the flood boundary
+  if (level > 0) {
+    const wy = OY + (ROWS - floodedRows(level)) * CELL;
+    ctx.fillStyle = "rgba(29,127,168,.38)";
+    ctx.beginPath();
+    ctx.moveTo(OX, wy + 26);
+    for (let x = 0; x <= COLS * CELL; x += 24) {
+      ctx.quadraticCurveTo(OX + x + 12, wy - 20 - Math.sin(t * 4 + x * 0.05) * 7, OX + x + 24, wy + 10);
+    }
+    ctx.lineTo(OX + COLS * CELL, wy + 44); ctx.lineTo(OX, wy + 44);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = "rgba(255,255,255,.95)"; ctx.lineWidth = 5; ctx.lineCap = "round";
+    ctx.beginPath();
+    for (let x = 0; x <= COLS * CELL; x += 24) {
+      const cy = wy - 6 - Math.sin(t * 4 + x * 0.05) * 7;
+      if (x === 0) ctx.moveTo(OX + x, cy + 12);
+      ctx.quadraticCurveTo(OX + x + 12, cy - 14, OX + x + 24, cy + 12);
+    }
+    ctx.stroke();
+    ctx.fillStyle = "rgba(255,255,255,.9)";
+    for (let x = 30; x < COLS * CELL; x += 86) {
+      ctx.beginPath(); ctx.arc(OX + x, wy - 26 - Math.sin(t * 5 + x) * 6, 6, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(OX + x + 22, wy - 38 - Math.cos(t * 4 + x) * 6, 4, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+  // racers: Mira is a BIG named threat, hero oversized to match
+  const heroDist = Math.max(0, (findPath(maze, hero, maze.exit, blockedCells(elapsed)) || []).length - 1);
   const rivalDist = Math.max(0, rivalPath.length - 1 - Math.floor(rival.progress));
-  tag(ctx, `MIRA · ${rivalDist} cells to beacon`, rx, ry - 42, TEAL, "#fff6dd", 11);
   const [hx, hy] = cellPx(hero.px, hero.py);
-  drawHero(ctx, hx, hy, 40, hero.facing, t);
-  tag(ctx, `YOU · ${Math.max(0, heroDist)} cells to beacon`, hx, hy - 50, CORAL, "#fff6dd", 11);
-  return { heroDist: Math.max(0, heroDist), rivalDist };
+  drawHero(ctx, hx, hy, 64, hero.facing, t);
+  const [rx, ry] = cellPx(rival.px, rival.py);
+  drawRival(ctx, rx, ry, 78, t);
+  tag(ctx, `YOU · ${heroDist} to beacon`, hx, hy - 74, CORAL, "#fff6dd", 14);
+  tag(ctx, `MIRA · ${rivalDist} to beacon`, rx + 26, ry - 92, "#d90429", "#fff6dd", 14);
+  tag(ctx, "EXIT BEACON", ex - 14, ey - 82, CORAL, "#fff6dd", 15);
+  // danger banner: the race gap in one glance
+  const gap = heroDist - rivalDist;
+  const banner = gap > 0 ? `⚠ MIRA ${gap} CELLS AHEAD — CATCH HER!`
+    : gap < 0 ? `MIRA ${-gap} CELLS BEHIND — DON'T STOP!` : "DEAD HEAT WITH MIRA!";
+  ctx.save();
+  ctx.font = "900 25px Georgia, serif";
+  const bw = ctx.measureText(banner).width + 44;
+  ctx.fillStyle = gap > 0 ? "#d90429" : TEAL;
+  roundRect(ctx, 640 - bw / 2, OY + 8, bw, 42, 21); ctx.fill();
+  ctx.strokeStyle = "#fff6dd"; ctx.lineWidth = 3;
+  roundRect(ctx, 640 - bw / 2, OY + 8, bw, 42, 21); ctx.stroke();
+  ctx.fillStyle = "#fff6dd"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillText(banner, 640, OY + 30);
+  ctx.restore();
+  return { heroDist, rivalDist };
 }
 
 function drawTop(race) {
@@ -275,13 +333,11 @@ function drawTop(race) {
 function drawLeft(race) {
   panel(ctx, 12, 84, 184, 560);
   text(ctx, "EXIT BEACON RACE", 104, 106, 15, CORAL, "center", "900");
-  text(ctx, `You: ${race.heroDist} cells`, 28, 132, 16, INK);
-  text(ctx, `Mira: ${race.rivalDist} cells`, 28, 156, 16, TEAL);
+  text(ctx, `YOU ${race.heroDist}`, 28, 140, 24, CORAL, "left", "900");
+  text(ctx, `MIRA ${race.rivalDist}`, 28, 176, 24, "#d90429", "left", "900");
   const lead = race.rivalDist - race.heroDist;
-  text(ctx, lead > 0 ? `You lead by ${lead}` : lead < 0 ? `Mira leads by ${-lead}` : "Dead heat!", 28, 180, 15, lead >= 0 ? CORAL : TEAL, "left", "900");
-  text(ctx, "Keeper Mira races", 28, 208, 13, INK, "left", "400");
-  text(ctx, "every maze. First to", 28, 228, 13, INK, "left", "400");
-  text(ctx, "light the beacon wins.", 28, 248, 13, INK, "left", "400");
+  text(ctx, lead > 0 ? `You lead by ${lead}` : lead < 0 ? `Mira leads by ${-lead}` : "Dead heat!", 28, 212, 16, lead >= 0 ? CORAL : "#d90429", "left", "900");
+  text(ctx, "cells to beacon", 28, 238, 13, INK, "left", "400");
 
   text(ctx, "3 DAWN DOORS", 104, 286, 15, CORAL, "center", "900");
   GATES.forEach((g, i) => {
@@ -294,11 +350,10 @@ function drawLeft(race) {
 
   text(ctx, "PRICED DILEMMA", 104, 520, 15, CORAL, "center", "900");
   panel(ctx, 22, 536, 164, 96, "#fff0d6");
-  text(ctx, "Wet shortcut", 32, 554, 14, WATER, "left", "900");
-  text(ctx, "saves 18 steps", 32, 574, 13, INK, "left", "400");
-  text(ctx, "costs ~6s drain", 32, 592, 13, INK, "left", "400");
-  text(ctx, "Dry long way", 32, 610, 14, TEAL, "left", "900");
-  text(ctx, "+18 steps · 0s drain", 32, 626, 12, INK, "left", "400");
+  text(ctx, "WET −18 steps", 32, 558, 16, WATER, "left", "900");
+  text(ctx, "≈6s drain", 32, 582, 15, INK, "left", "700");
+  text(ctx, "DRY +18 steps", 32, 604, 16, TEAL, "left", "900");
+  text(ctx, "0s drain", 32, 626, 15, INK, "left", "700");
 }
 
 function drawRight() {
@@ -324,15 +379,13 @@ function drawRight() {
   text(ctx, "RUN COUNTERS", 1176, 336, 15, CORAL, "center", "900");
   const rows = [
     ["Steps", `${steps}`],
-    ["Valves", `${valves} / 5  (+${valves * 2}s)`],
-    ["Flood level", `${waterLevel(elapsed)} / 3 · ${floodPercent(waterLevel(elapsed))}%`],
-    ["Flood drain", `-${floodDrain.toFixed(1)}s`],
-    ["Par", `${PAR_SECONDS}s`],
-    ["Score pace", `${score(runState())}`],
+    ["Valves", `${valves}/5 (+${valves * 2}s)`],
+    ["Flood", `${floodPercent(waterLevel(elapsed))}%`],
+    ["Score", `${score(runState())}`],
   ];
   rows.forEach(([k, v], i) => {
-    text(ctx, k, 1100, 364 + i * 30, 13.5, INK, "left", "400");
-    text(ctx, v, 1252, 364 + i * 30, 13.5, INK, "right", "900");
+    text(ctx, k, 1100, 372 + i * 42, 16, INK, "left", "400");
+    text(ctx, v, 1252, 372 + i * 42, 17, INK, "right", "900");
   });
   const ng = nextGate(elapsed);
   panel(ctx, 1096, 552, 160, 76, ng ? "#ffe3d6" : "#dff2e4");
@@ -343,13 +396,16 @@ function drawRight() {
 
 function drawBottom() {
   panel(ctx, 12, 656, 1256, 132, INK);
-  text(ctx, message, 28, 682, 19, GOLD, "left", "900");
-  text(ctx, "WASD / arrows move · click a corridor to ink a path · R retry · D daily · E endless · N next maze",
-    28, 712, 15, PAPER);
-  text(ctx, "Dry long way: +18 steps, 0s drain, Mira gains ~4 cells.  Wet shortcut: -18 steps, ~6s drain, you gain ~4 cells.",
-    28, 740, 15, "#bfe6f2");
-  text(ctx, `Atlas progress: maze ${mazeIndex + 1} of 24 · Daily seed ${dailySeed()} · Endless never ends · Par ${PAR_SECONDS}s every maze`,
-    28, 766, 14, PAPER, "left", "400");
+  text(ctx, message, 28, 694, 24, GOLD, "left", "900");
+  text(ctx, "WASD move · click = path · R retry · D daily · E endless",
+    28, 736, 16, PAPER);
+  text(ctx, `Maze ${mazeIndex + 1}/24 · Daily seed ${dailySeed()} · Par ${PAR_SECONDS}s`,
+    28, 768, 15, PAPER, "left", "400");
+  // mode chips: the title promises, big
+  [["24 MAZES", TEAL], ["DAILY", CORAL], ["ENDLESS", WATER]].forEach(([label, color], i) => {
+    panel(ctx, 640 + i * 150, 676, 138, 44, color);
+    text(ctx, label, 640 + i * 150 + 69, 698, 17, "#fff6dd", "center", "900");
+  });
   // atlas pips
   for (let i = 0; i < MAZE_COUNT; i++) {
     ctx.fillStyle = i === mazeIndex ? GOLD : i < mazeIndex ? TEAL : "#2c5a73";
